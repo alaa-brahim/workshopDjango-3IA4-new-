@@ -1,0 +1,14 @@
+[project]
+name = "workshop"
+version = "0.1.0"
+description = "TransConnect: B2B freight marketplace built with Django (ESPRIT 3IA4 workshop project)"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "django==5.2.*",
+    "django-filter>=26.2",
+    "djangorestframework>=3.18.3",
+    "djangorestframework-simplejwt>=5.5.1",
+    "mcp>=2.3,<3",
+    "python-dotenv>=1.2.4",
+]

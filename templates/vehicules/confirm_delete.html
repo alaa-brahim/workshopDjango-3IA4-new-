@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+
+{% block title %}Supprimer {{ vehicule.immatriculation }}{% endblock %}
+
+{% block content %}
+<header class="page-head"><div><div class="eyebrow">Suppression</div><h1>Supprimer <span class="mono">{{ vehicule.immatriculation|upper }}</span> ?</h1></div></header>
+<form method="post" class="card danger-card">
+    {% csrf_token %}
+    <div class="card-pad">
+        <p>{{ vehicule.get_type_vehicule_display }} · <span class="mono">{{ vehicule.capacite_kg }} kg</span> · {{ vehicule.entreprise }}</p>
+        <div class="warning">⚠ Les offres liées à ce véhicule seront aussi supprimées.</div>
+    </div>
+    <div class="form-foot">
+        <a class="btn btn-ghost" href="{% url 'Vehicules:liste' %}">Annuler</a>
+        <button type="submit" class="btn btn-danger">Confirmer la suppression</button>
+    </div>
+</form>
+{% endblock %}

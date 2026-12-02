@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if object %}Modifier {{ object.raison_sociale }}{% else %}Créer une entreprise{% endif %}{% endblock %}
+
+{% block content %}
+<header class="page-head">
+    <div>
+        <div class="eyebrow">{% if mon_entreprise %}Dernière étape{% else %}Annuaire{% endif %}</div>
+        <h1>{% if object %}Modifier {{ object.raison_sociale }}{% elif mon_entreprise %}Créez votre entreprise{% else %}Ajouter une entreprise{% endif %}</h1>
+        {% if mon_entreprise %}<p>Votre entreprise détermine ce que vous pouvez faire : publier des expéditions ou proposer des offres.</p>{% endif %}
+    </div>
+</header>
+{% if object %}{% url 'entreprises:detail' object.pk as cancel %}{% elif mon_entreprise %}{% url 'accueil' as cancel %}{% else %}{% url 'entreprises:liste' as cancel %}{% endif %}
+{% include "_form.html" with submit="Enregistrer l'entreprise" cancel=cancel %}
+{% endblock %}

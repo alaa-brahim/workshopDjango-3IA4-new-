@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+
+{% block title %}Offre #{{ offre.pk }}{% endblock %}
+
+{% block content %}
+<header class="page-head">
+    <div>
+        <div class="eyebrow"><a class="link" href="{% url 'offres:liste' %}">← Offres</a></div>
+        <h1>Offre <span class="mono">#{{ offre.pk }}</span></h1>
+        <p>Sur l'expédition <a class="link mono" href="{% url 'expeditions:detail' offre.expedition.reference %}">{{ offre.expedition.reference }}</a></p>
+    </div>
+    {% if user.is_authenticated and offre.transporteur.utilisateur_id == user.pk %}
+    <div class="actions">
+        <a class="btn btn-ghost" href="{% url 'offres:modifier' offre.pk %}">Modifier</a>
+        <a class="btn btn-danger" href="{% url 'offres:supprimer' offre.pk %}">Supprimer</a>
+    </div>
+    {% endif %}
+</header>
+
+<article class="card ticket narrow">
+    <div class="ticket-top"><b>{{ offre.transporteur }}</b><span class="chip s-{{ offre.statut }}">{{ offre.get_statut_display }}</span></div>
+    <div class="ticket-route">
+        <div class="city"><small>Départ</small><b>{{ offre.expedition.ville_depart }}</b></div>
+        <div class="truck">{% include "_logo.html" %}</div>
+        <div class="city"><small>Arrivée</small><b>{{ offre.expedition.ville_arrivee }}</b></div>
+    </div>
+    <div class="ticket-cut"></div>
+    <dl class="kv">
+        <div><dt>Prix</dt><dd class="mono">{{ offre.prix|floatformat:2 }} TND</dd></div>
+        <div><dt>Délai</dt><dd class="mono">{{ offre.delai_jours }} jour{{ offre.delai_jours|pluralize }}</dd></div>
+        <div><dt>Véhicule</dt><dd>{{ offre.vehicule }}</dd></div>
+        <div><dt>Transporteur</dt><dd><a class="link" href="{% url 'entreprises:detail' offre.transporteur.pk %}">{{ offre.transporteur }}</a></dd></div>
+        <div><dt>Proposée le</dt><dd class="mono">{{ offre.date_proposition|date:"d/m/Y" }}</dd></div>
+    </dl>
+</article>
+{% endblock %}

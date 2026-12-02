@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+
+{% block title %}Expéditions{% endblock %}
+
+{% block content %}
+<header class="page-head">
+    <div>
+        <div class="eyebrow">Marché</div>
+        <h1>Expéditions</h1>
+        <p>{{ expeditions|length }} expédition{{ expeditions|length|pluralize }} publiée{{ expeditions|length|pluralize }} par les chargeurs.</p>
+    </div>
+    {% if user.entreprise.type_entreprise == 'chargeur' %}
+    <div class="actions"><a class="btn btn-accent" href="{% url 'expeditions:ajouter' %}">+ Nouvelle expédition</a></div>
+    {% endif %}
+</header>
+
+<div class="card table-wrap">
+    <table class="data">
+        <thead><tr><th>Référence</th><th>Trajet</th><th class="num">Poids</th><th>Date souhaitée</th><th>Chargeur</th><th class="num">Actions</th></tr></thead>
+        <tbody>
+        {% for e in expeditions %}
+            <tr>
+                <td><a class="ref" href="{% url 'expeditions:detail' e.reference %}">{{ e.reference }}</a></td>
+                <td><span class="route">{{ e.ville_depart }}<i></i>{{ e.ville_arrivee }}</span></td>
+                <td class="num mono">{{ e.poids_kg|floatformat:0 }} kg</td>
+                <td class="mono">{{ e.date_souhaitee|date:"d/m/Y" }}</td>
+                <td>{{ e.entreprise }}</td>
+                <td>
+                    <div class="row-actions">
+                        {% if user.is_authenticated and e.entreprise.utilisateur_id == user.pk %}
+                        <a class="btn btn-ghost btn-sm" href="{% url 'expeditions:modifier' e.reference %}">Modifier</a>
+                        <a class="btn btn-ghost btn-sm" href="{% url 'expeditions:supprimer' e.reference %}">Supprimer</a>
+                        {% else %}
+                        <a class="btn btn-ghost btn-sm" href="{% url 'expeditions:detail' e.reference %}">Voir</a>
+                        {% endif %}
+                    </div>
+                </td>
+            </tr>
+        {% empty %}
+            <tr><td colspan="6" class="empty">Aucune expédition publiée.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

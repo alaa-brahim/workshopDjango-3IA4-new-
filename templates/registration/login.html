@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block title %}Connexion{% endblock %}
+
+{% block content %}
+<div class="card auth auth-sm">
+    <aside class="auth-aside">
+        <p class="eyebrow">Espace membres</p>
+        <h2>Content de vous revoir.</h2>
+        <ul>
+            <li>Suivez vos expéditions et leurs offres</li>
+            <li>Gérez votre flotte de véhicules</li>
+            <li>Acceptez la meilleure offre en un clic</li>
+        </ul>
+    </aside>
+    <section class="auth-main">
+        <h1>Connexion</h1>
+        <p>Pas encore de compte ? <a class="link" href="{% url 'inscription' %}">S'inscrire</a></p>
+        <form method="post" class="form-grid" novalidate>
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ next }}">
+            {{ form.non_field_errors }}
+            {% include "_field.html" with f=form.username wide=True %}
+            {% include "_field.html" with f=form.password wide=True password=True %}
+            <button type="submit" class="btn btn-accent">Se connecter</button>
+        </form>
+    </section>
+</div>
+{% endblock %}

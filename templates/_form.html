@@ -1,0 +1,13 @@
+{# Formulaire générique en carte. Paramètres : form, submit (texte du bouton), cancel (URL) #}
+<form method="post" class="card form-card" novalidate>
+    {% csrf_token %}
+    <div class="form-grid">
+        {{ form.non_field_errors }}
+        {% for hidden in form.hidden_fields %}{{ hidden }}{% endfor %}
+        {% for f in form.visible_fields %}{% include "_field.html" with f=f %}{% endfor %}
+    </div>
+    <div class="form-foot">
+        <a class="btn btn-ghost" href="{{ cancel }}">Annuler</a>
+        <button type="submit" class="btn btn-accent">{{ submit|default:"Enregistrer" }}</button>
+    </div>
+</form>

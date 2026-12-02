@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+
+{% block title %}Véhicules{% endblock %}
+
+{% block content %}
+<header class="page-head">
+    <div>
+        <div class="eyebrow">{% if request.GET.mine %}Mon espace{% else %}Marché{% endif %}</div>
+        <h1>{% if request.GET.mine %}Ma flotte{% else %}Véhicules{% endif %}</h1>
+        <p>{{ vehicules|length }} véhicule{{ vehicules|length|pluralize }}.</p>
+    </div>
+    {% if user.entreprise.type_entreprise == 'transporteur' %}
+    <div class="actions"><a class="btn btn-accent" href="{% url 'Vehicules:create' %}">+ Nouveau véhicule</a></div>
+    {% endif %}
+</header>
+
+<div class="card table-wrap">
+    <table class="data">
+        <thead><tr><th>Immatriculation</th><th>Type</th><th class="num">Capacité</th><th>Disponibilité</th><th>Transporteur</th><th class="num">Actions</th></tr></thead>
+        <tbody>
+        {% for v in vehicules %}
+            <tr>
+                <td class="ref">{{ v.immatriculation|upper }}</td>
+                <td>{{ v.get_type_vehicule_display }}</td>
+                <td class="num mono">{{ v.capacite_kg }} kg</td>
+                <td>{% if v.disponible %}<span class="chip s-oui">Disponible</span>{% else %}<span class="chip s-non">Occupé</span>{% endif %}</td>
+                <td>{{ v.entreprise }}</td>
+                <td>
+                    <div class="row-actions">
+                        {% if user.is_authenticated and v.entreprise.utilisateur_id == user.pk %}
+                        <a class="btn btn-ghost btn-sm" href="{% url 'Vehicules:update' v.pk %}">Modifier</a>
+                        <a class="btn btn-ghost btn-sm" href="{% url 'Vehicules:delete' v.pk %}">Supprimer</a>
+                        {% endif %}
+                    </div>
+                </td>
+            </tr>
+        {% empty %}
+            <tr><td colspan="6" class="empty">Aucun véhicule enregistré.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

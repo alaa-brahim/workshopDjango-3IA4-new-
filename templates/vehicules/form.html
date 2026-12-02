@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if object %}Modifier {{ object.immatriculation }}{% else %}Nouveau véhicule{% endif %}{% endblock %}
+
+{% block content %}
+<header class="page-head">
+    <div>
+        <div class="eyebrow">Ma flotte</div>
+        <h1>{% if object %}Modifier <span class="mono">{{ object.immatriculation|upper }}</span>{% else %}Ajouter un véhicule{% endif %}</h1>
+        <p>La capacité doit respecter le maximum du type de véhicule.</p>
+    </div>
+</header>
+{% url 'Vehicules:liste' as cancel %}
+{% include "_form.html" with submit="Enregistrer le véhicule" cancel=cancel %}
+{% endblock %}

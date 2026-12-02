@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block title %}Inscription{% endblock %}
+
+{% block content %}
+<div class="card auth">
+    <aside class="auth-aside">
+        <p class="eyebrow">Inscription gratuite</p>
+        <h2>Rejoignez le réseau du fret tunisien.</h2>
+        <ul>
+            <li>Publiez vos expéditions en moins d'une minute</li>
+            <li>Recevez des offres de transporteurs vérifiés</li>
+            <li>Comparez prix, délais et véhicules au même endroit</li>
+        </ul>
+    </aside>
+    <section class="auth-main">
+        <h1>Créer un compte</h1>
+        <p>Déjà inscrit ? <a class="link" href="{% url 'login' %}">Se connecter</a></p>
+        <form method="post" class="form-grid" novalidate>
+            {% csrf_token %}
+            {{ form.non_field_errors }}
+            {% include "_field.html" with f=form.username %}
+            {% include "_field.html" with f=form.email %}
+            {% include "_field.html" with f=form.telephone %}
+            {% include "_field.html" with f=form.role %}
+            {% include "_field.html" with f=form.password1 password=True %}
+            {% include "_field.html" with f=form.password2 password=True %}
+            <button type="submit" class="btn btn-accent">Créer mon compte</button>
+        </form>
+    </section>
+</div>
+{% endblock %}

@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+
+{% block title %}Tableau de bord{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div>
+        <div class="eyebrow">Marketplace de fret · Tunisie</div>
+        <h1>Vos marchandises,<br>le bon camion, <em>au bon prix.</em></h1>
+        <p class="lead">Les chargeurs publient leurs expéditions, les transporteurs proposent un prix, un délai et un véhicule. La meilleure offre l'emporte, sans intermédiaire.</p>
+        <div class="actions">
+            {% if user.entreprise.type_entreprise == 'chargeur' %}
+                <a class="btn btn-accent" href="{% url 'expeditions:ajouter' %}">Publier une expédition</a>
+            {% elif user.entreprise.type_entreprise == 'transporteur' %}
+                <a class="btn btn-accent" href="{% url 'offres:ajouter' %}">Proposer une offre</a>
+            {% elif user.is_authenticated %}
+                <a class="btn btn-accent" href="{% url 'entreprises:ajouter' %}">Créer mon entreprise</a>
+            {% else %}
+                <a class="btn btn-accent" href="{% url 'inscription' %}">Créer un compte</a>
+            {% endif %}
+            <a class="btn btn-ghost" href="{% url 'expeditions:Liste' %}">Voir les expéditions</a>
+        </div>
+    </div>
+
+    {% with e=dernieres.0 %}
+    <article class="card ticket" aria-label="Dernière expédition publiée">
+        <div class="ticket-top">
+            <b>Bordereau</b>
+            <span class="mono">{% if e %}{{ e.reference }}{% else %}EXP-26-00000{% endif %}</span>
+        </div>
+        <div class="ticket-route">
+            <div class="city"><small>Départ</small><b>{% if e %}{{ e.ville_depart }}{% else %}Tunis{% endif %}</b></div>
+            <div class="truck">{% include "_logo.html" %}</div>
+            <div class="city"><small>Arrivée</small><b>{% if e %}{{ e.ville_arrivee }}{% else %}Sfax{% endif %}</b></div>
+        </div>
+        <div class="ticket-cut"></div>
+        <dl class="kv">
+            <div><dt>Poids</dt><dd class="mono">{% if e %}{{ e.poids_kg|floatformat:0 }}{% else %}0{% endif %} kg</dd></div>
+            <div><dt>Date souhaitée</dt><dd class="mono">{% if e %}{{ e.date_souhaitee|date:"d/m/Y" }}{% else %}—{% endif %}</dd></div>
+            <div><dt>Statut</dt><dd>{% if e %}<span class="chip s-{{ e.statut }}">{{ e.get_statut_display }}</span>{% else %}—{% endif %}</dd></div>
+        </dl>
+        {% if e %}<div class="form-foot"><a class="link" href="{% url 'expeditions:detail' e.reference %}">Voir le bordereau →</a></div>{% endif %}
+    </article>
+    {% endwith %}
+</section>
+
+<section class="stats" aria-label="Chiffres clés">
+    <div class="stat"><b>{{ nb_expeditions }}</b><span>Expéditions</span><small>{{ nb_publiees }} ouverte{{ nb_publiees|pluralize }} aux offres</small></div>
+    <div class="stat"><b>{{ nb_offres }}</b><span>Offres</span><small>{{ nb_acceptees }} acceptée{{ nb_acceptees|pluralize }}</small></div>
+    <div class="stat"><b>{{ nb_vehicules }}</b><span>Véhicules</span><small>{{ nb_disponibles }} disponible{{ nb_disponibles|pluralize }}</small></div>
+    <div class="stat"><b>{{ tonnage|stringformat:'.1f' }} t</b><span>Tonnage publié</span><small>{{ nb_chargeurs }} chargeur{{ nb_chargeurs|pluralize }} · {{ nb_transporteurs }} transporteur{{ nb_transporteurs|pluralize }}</small></div>
+</section>
+
+<div class="section-title">
+    <h2>Départs récents</h2>
+    <a class="link" href="{% url 'expeditions:Liste' %}">Tout voir →</a>
+</div>
+<div class="card table-wrap">
+    <table class="data board">
+        <thead><tr><th>Référence</th><th>Trajet</th><th class="num">Poids</th><th>Date</th><th>Statut</th></tr></thead>
+        <tbody>
+        {% for e in dernieres %}
+            <tr>
+                <td><a class="ref" href="{% url 'expeditions:detail' e.reference %}">{{ e.reference }}</a></td>
+                <td><span class="route">{{ e.ville_depart }}<i></i>{{ e.ville_arrivee }}</span></td>
+                <td class="num mono">{{ e.poids_kg|floatformat:0 }} kg</td>
+                <td class="mono">{{ e.date_souhaitee|date:"d/m/Y" }}</td>
+                <td><span class="chip s-{{ e.statut }}">{{ e.get_statut_display }}</span></td>
+            </tr>
+        {% empty %}
+            <tr><td colspan="5" class="empty">Aucune expédition pour le moment.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<section class="steps">
+    <div class="card step"><span class="n">01</span><h3>Le chargeur publie</h3><p>Trajet, poids et date souhaitée : l'expédition est en ligne en une minute.</p></div>
+    <div class="card step"><span class="n">02</span><h3>Les transporteurs proposent</h3><p>Chaque offre précise un prix, un délai et un véhicule adapté à la charge.</p></div>
+    <div class="card step"><span class="n">03</span><h3>La meilleure offre gagne</h3><p>Le chargeur accepte une offre, les autres sont refusées automatiquement.</p></div>
+</section>
+
+{% if not user.is_authenticated %}
+<section class="banner">
+    <h2>Prêt à expédier ou à transporter ?</h2>
+    <div class="actions">
+        <a class="btn btn-accent" href="{% url 'inscription' %}">S'inscrire gratuitement</a>
+        <a class="btn btn-ghost" href="{% url 'login' %}">Se connecter</a>
+    </div>
+</section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if object %}Modifier {{ object.reference }}{% else %}Nouvelle expédition{% endif %}{% endblock %}
+
+{% block content %}
+<header class="page-head">
+    <div>
+        <div class="eyebrow">{% if object %}Modification{% else %}Nouvelle expédition{% endif %}</div>
+        <h1>{% if object %}Modifier <span class="mono">{{ object.reference }}</span>{% else %}Publier une expédition{% endif %}</h1>
+        <p>Les transporteurs verront ce trajet et pourront vous faire une offre.</p>
+    </div>
+</header>
+{% if object %}{% url 'expeditions:detail' object.reference as cancel %}{% else %}{% url 'expeditions:Liste' as cancel %}{% endif %}
+{% include "_form.html" with submit="Enregistrer l'expédition" cancel=cancel %}
+{% endblock %}

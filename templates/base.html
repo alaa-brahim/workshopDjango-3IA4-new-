@@ -1,0 +1,101 @@
+{% load static %}<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}TransConnect{% endblock %} · TransConnect</title>
+    <script>
+        // Thème mémorisé appliqué avant l'affichage (pas de flash)
+        try { var t = localStorage.getItem('theme'); if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Mono:wght@500;600&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+<body>
+{% with app=request.resolver_match.app_name url=request.resolver_match.url_name type=user.entreprise.type_entreprise %}
+    <input type="checkbox" id="menu-toggle" class="sr-only" aria-label="Ouvrir le menu">
+    <div class="mobile-bar">
+        <a class="brand" href="{% url 'accueil' %}">{% include "_logo.html" %}TransConnect</a>
+        <label for="menu-toggle" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg></label>
+    </div>
+
+    <div class="shell">
+        <aside class="side">
+            <a class="brand" href="{% url 'accueil' %}">{% include "_logo.html" %}<span>TransConnect<small>FRET B2B · TUNISIE</small></span></a>
+
+            <nav class="nav" aria-label="Navigation principale">
+                <a href="{% url 'accueil' %}" class="{% if url == 'accueil' %}active{% endif %}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Tableau de bord</a>
+
+                <span class="nav-label">Marché</span>
+                <a href="{% url 'expeditions:Liste' %}" class="{% if app == 'expeditions' and url != 'ajouter' %}active{% endif %}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>Expéditions</a>
+                <a href="{% url 'offres:liste' %}" class="{% if app == 'offres' and url != 'ajouter' %}active{% endif %}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>Offres</a>
+                <a href="{% url 'Vehicules:liste' %}" class="{% if app == 'Vehicules' and not request.GET.mine %}active{% endif %}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 6h13v10H1zM14 10h4l3 3v3h-7"/><circle cx="5.5" cy="18" r="2"/><circle cx="17.5" cy="18" r="2"/></svg>Véhicules</a>
+                <a href="{% url 'entreprises:liste' %}" class="{% if app == 'entreprises' %}active{% endif %}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg>Entreprises</a>
+
+                {% if type == 'transporteur' %}
+                <span class="nav-label">Mon espace</span>
+                <a href="{% url 'Vehicules:liste' %}?mine=1" class="{% if request.GET.mine %}active{% endif %}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Ma flotte</a>
+                <a href="{% url 'offres:ajouter' %}" class="cta">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Proposer une offre</a>
+                {% elif type == 'chargeur' %}
+                <span class="nav-label">Mon espace</span>
+                <a href="{% url 'expeditions:ajouter' %}" class="cta">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Publier une expédition</a>
+                {% endif %}
+                {% if user.is_staff or user.role == 'admin' %}
+                <a href="{% url 'admin:index' %}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/></svg>Administration</a>
+                {% endif %}
+            </nav>
+
+            <div class="side-foot">
+                {% if user.is_authenticated %}
+                <div class="who">
+                    <span class="avatar" aria-hidden="true">{{ user.username|first|upper }}</span>
+                    <div><b>{{ user.username }}</b><span>{{ user.get_role_display }}</span></div>
+                </div>
+                {% endif %}
+                <div class="side-actions">
+                    <button type="button" class="side-btn" id="theme-toggle" aria-label="Changer de thème">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><span>Sombre</span>
+                    </button>
+                    {% if user.is_authenticated %}
+                    <form method="post" action="{% url 'logout' %}">{% csrf_token %}
+                        <button type="submit" class="side-btn" title="Se déconnecter">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>Quitter
+                        </button>
+                    </form>
+                    {% else %}
+                    <a class="side-btn" href="{% url 'login' %}">Connexion</a>
+                    {% endif %}
+                </div>
+            </div>
+        </aside>
+
+        <main class="content">
+            <div class="wrap">
+                {% if messages %}
+                <div class="messages">{% for message in messages %}<div class="msg {{ message.tags }}">{{ message }}</div>{% endfor %}</div>
+                {% endif %}
+
+                {% block content %}{% endblock %}
+
+                <footer class="foot">
+                    <span>© 2026 TransConnect · Marketplace de fret B2B</span>
+                    <span class="mono">v2</span>
+                </footer>
+            </div>
+        </main>
+    </div>
+{% endwith %}
+<script src="{% static 'js/app.js' %}"></script>
+</body>
+</html>

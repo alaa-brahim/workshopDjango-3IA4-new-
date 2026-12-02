@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+
+{% block title %}Supprimer l'offre #{{ offre.pk }}{% endblock %}
+
+{% block content %}
+<header class="page-head"><div><div class="eyebrow">Suppression</div><h1>Supprimer l'offre <span class="mono">#{{ offre.pk }}</span> ?</h1></div></header>
+<form method="post" class="card danger-card">
+    {% csrf_token %}
+    <div class="card-pad">
+        <p>{{ offre.transporteur }} sur <span class="mono">{{ offre.expedition.reference }}</span></p>
+        <p><span class="mono">{{ offre.prix|floatformat:2 }} TND</span> · {{ offre.delai_jours }} jour{{ offre.delai_jours|pluralize }} · <span class="chip s-{{ offre.statut }}">{{ offre.get_statut_display }}</span></p>
+    </div>
+    <div class="form-foot">
+        <a class="btn btn-ghost" href="{% url 'offres:detail' offre.pk %}">Annuler</a>
+        <button type="submit" class="btn btn-danger">Confirmer la suppression</button>
+    </div>
+</form>
+{% endblock %}

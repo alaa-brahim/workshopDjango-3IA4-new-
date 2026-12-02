@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+
+{% block title %}Supprimer {{ expedition.reference }}{% endblock %}
+
+{% block content %}
+<header class="page-head"><div><div class="eyebrow">Suppression</div><h1>Supprimer <span class="mono">{{ expedition.reference }}</span> ?</h1></div></header>
+<form method="post" class="card danger-card">
+    {% csrf_token %}
+    <div class="card-pad">
+        <p><span class="route">{{ expedition.ville_depart }}<i></i>{{ expedition.ville_arrivee }}</span> · <span class="mono">{{ expedition.poids_kg }} kg</span></p>
+        <div class="warning">⚠ Les offres liées à cette expédition seront aussi supprimées.</div>
+    </div>
+    <div class="form-foot">
+        <a class="btn btn-ghost" href="{% url 'expeditions:detail' expedition.reference %}">Annuler</a>
+        <button type="submit" class="btn btn-danger">Confirmer la suppression</button>
+    </div>
+</form>
+{% endblock %}

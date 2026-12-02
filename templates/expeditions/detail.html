@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+
+{% block title %}Expédition {{ expedition.reference }}{% endblock %}
+
+{% block content %}
+<header class="page-head">
+    <div>
+        <div class="eyebrow"><a class="link" href="{% url 'expeditions:Liste' %}">← Expéditions</a></div>
+        <h1 class="mono">{{ expedition.reference }}</h1>
+        <p>Publiée par <a class="link" href="{% url 'entreprises:detail' expedition.entreprise.pk %}">{{ expedition.entreprise }}</a></p>
+    </div>
+    {% if user.is_authenticated %}
+    <div class="actions">
+        {% if expedition.entreprise.utilisateur_id == user.pk %}
+        <a class="btn btn-ghost" href="{% url 'expeditions:modifier' expedition.reference %}">Modifier</a>
+        <a class="btn btn-danger" href="{% url 'expeditions:supprimer' expedition.reference %}">Supprimer</a>
+        {% elif user.entreprise.type_entreprise == 'transporteur' and expedition.statut == 'publiee' %}
+        <a class="btn btn-accent" href="{% url 'offres:ajouter' %}?expedition={{ expedition.pk }}">Proposer une offre</a>
+        {% endif %}
+    </div>
+    {% endif %}
+</header>
+
+<div class="grid-2">
+    <article class="card ticket">
+        <div class="ticket-top"><b>Bordereau d'expédition</b><span class="chip s-{{ expedition.statut }}">{{ expedition.get_statut_display }}</span></div>
+        <div class="ticket-route">
+            <div class="city"><small>Départ</small><b>{{ expedition.ville_depart }}</b></div>
+            <div class="truck">{% include "_logo.html" %}</div>
+            <div class="city"><small>Arrivée</small><b>{{ expedition.ville_arrivee }}</b></div>
+        </div>
+        <div class="ticket-cut"></div>
+        <dl class="kv">
+            <div><dt>Poids</dt><dd class="mono">{{ expedition.poids_kg }} kg</dd></div>
+            <div><dt>Date souhaitée</dt><dd class="mono">{{ expedition.date_souhaitee|date:"d/m/Y" }}</dd></div>
+            <div><dt>Publiée le</dt><dd class="mono">{{ expedition.created_at|date:"d/m/Y" }}</dd></div>
+        </dl>
+        <div class="card-pad desc"><h3 class="eyebrow">Description</h3><p>{{ expedition.description|default:"Aucune description." }}</p></div>
+    </article>
+
+    <section class="card">
+        <div class="card-head"><h2>Offres reçues</h2><span class="mono muted">{{ offres|length }}</span></div>
+        <div class="table-wrap">
+            <table class="data">
+                <thead><tr><th>Transporteur</th><th class="num">Prix</th><th class="num">Délai</th><th>Statut</th></tr></thead>
+                <tbody>
+                {% for o in offres %}
+                    <tr>
+                        <td>{{ o.transporteur }}<br><small class="muted mono">{{ o.vehicule.immatriculation|upper }}</small></td>
+                        <td class="num mono">{{ o.prix|floatformat:2 }} TND</td>
+                        <td class="num mono">{{ o.delai_jours }} j</td>
+                        <td><span class="chip s-{{ o.statut }}">{{ o.get_statut_display }}</span></td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="4" class="empty">Aucune offre pour cette expédition.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+{% endblock %}

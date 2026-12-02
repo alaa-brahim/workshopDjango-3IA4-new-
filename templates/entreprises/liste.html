@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+
+{% block title %}Entreprises{% endblock %}
+
+{% block content %}
+<header class="page-head">
+    <div>
+        <div class="eyebrow">Annuaire</div>
+        <h1>Entreprises</h1>
+        <p>{{ entreprises|length }} entreprise{{ entreprises|length|pluralize }} inscrite{{ entreprises|length|pluralize }}.</p>
+    </div>
+    <div class="actions"><a class="btn btn-accent" href="{% url 'entreprises:ajouter' %}">+ Nouvelle entreprise</a></div>
+</header>
+
+<div class="card table-wrap">
+    <table class="data">
+        <thead><tr><th>Raison sociale</th><th>Matricule fiscal</th><th>Type</th><th>Gérant</th><th class="num">Actions</th></tr></thead>
+        <tbody>
+        {% for e in entreprises %}
+            <tr>
+                <td><a class="link" href="{% url 'entreprises:detail' e.pk %}">{{ e.raison_sociale }}</a></td>
+                <td class="mono">{{ e.matricule_fiscal|upper }}</td>
+                <td><span class="chip s-{{ e.type_entreprise }}">{{ e.get_type_entreprise_display }}</span></td>
+                <td>{{ e.utilisateur.username }}</td>
+                <td>
+                    <div class="row-actions">
+                        {% if user.is_authenticated and e.utilisateur_id == user.pk %}
+                        <a class="btn btn-ghost btn-sm" href="{% url 'entreprises:modifier' e.pk %}">Modifier</a>
+                        <a class="btn btn-ghost btn-sm" href="{% url 'entreprises:supprimer' e.pk %}">Supprimer</a>
+                        {% else %}
+                        <a class="btn btn-ghost btn-sm" href="{% url 'entreprises:detail' e.pk %}">Voir</a>
+                        {% endif %}
+                    </div>
+                </td>
+            </tr>
+        {% empty %}
+            <tr><td colspan="5" class="empty">Aucune entreprise enregistrée.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

@@ -1,0 +1,48 @@
+{% extends "admin/base_site.html" %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+  <a href="{% url 'admin:index' %}">Accueil</a> &rsaquo; Contrôle d'intégrité
+</div>
+{% endblock %}
+
+{% block content %}
+<div id="content-main">
+  <p>
+    Généré le {{ genere_le|date:"d/m/Y H:i" }} —
+    {% if nb_anomalies %}
+      <strong style="color:#D9534F;">{{ nb_anomalies }} anomalie(s) détectée(s)</strong>
+    {% else %}
+      <strong style="color:#5CB85C;">aucune anomalie détectée</strong>
+    {% endif %}
+  </p>
+
+  {% for controle in controles %}
+  <div class="module" style="margin-bottom:20px;">
+    <h2>
+      {{ controle.titre }}
+      {% if controle.lignes %}
+        <span style="background:#D9534F;color:white;padding:2px 8px;border-radius:4px;margin-left:8px;">{{ controle.lignes|length }}</span>
+      {% else %}
+        <span style="background:#5CB85C;color:white;padding:2px 8px;border-radius:4px;margin-left:8px;">OK</span>
+      {% endif %}
+    </h2>
+    <p style="padding:0 10px;"><em>{{ controle.regle }}</em></p>
+    {% if controle.lignes %}
+    <table style="width:100%;">
+      <thead>
+        <tr>{% for col in controle.colonnes %}<th>{{ col }}</th>{% endfor %}</tr>
+      </thead>
+      <tbody>
+        {% for ligne in controle.lignes %}
+        <tr>{% for cellule in ligne %}<td>{{ cellule }}</td>{% endfor %}</tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p style="padding:0 10px;">Aucune anomalie.</p>
+    {% endif %}
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

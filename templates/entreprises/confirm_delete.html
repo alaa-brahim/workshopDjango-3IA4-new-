@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+
+{% block title %}Supprimer {{ entreprise.raison_sociale }}{% endblock %}
+
+{% block content %}
+<header class="page-head"><div><div class="eyebrow">Suppression</div><h1>Supprimer {{ entreprise.raison_sociale }} ?</h1></div></header>
+<form method="post" class="card danger-card">
+    {% csrf_token %}
+    <div class="card-pad">
+        <p><span class="chip s-{{ entreprise.type_entreprise }}">{{ entreprise.get_type_entreprise_display }}</span> · <span class="mono">{{ entreprise.matricule_fiscal|upper }}</span></p>
+        <div class="warning">⚠ Tous ses véhicules, expéditions et offres seront aussi supprimés.</div>
+    </div>
+    <div class="form-foot">
+        <a class="btn btn-ghost" href="{% url 'entreprises:detail' entreprise.pk %}">Annuler</a>
+        <button type="submit" class="btn btn-danger">Confirmer la suppression</button>
+    </div>
+</form>
+{% endblock %}

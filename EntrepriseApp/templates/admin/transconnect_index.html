@@ -1,0 +1,11 @@
+{% extends "admin/index.html" %}
+
+{% block content %}
+<div class="module" style="margin-bottom:20px;">
+  <h2>Pilotage</h2>
+  <p style="padding:8px 10px;">
+    <a href="{% url 'admin:health-check' %}">&rarr; Tableau de bord de contrôle d'intégrité</a>
+  </p>
+</div>
+{{ block.super }}
+{% endblock %}

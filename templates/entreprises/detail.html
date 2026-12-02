@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ entreprise.raison_sociale }}{% endblock %}
+
+{% block content %}
+<header class="page-head">
+    <div>
+        <div class="eyebrow"><a class="link" href="{% url 'entreprises:liste' %}">← Entreprises</a></div>
+        <h1>{{ entreprise.raison_sociale }}</h1>
+        <p><span class="chip s-{{ entreprise.type_entreprise }}">{{ entreprise.get_type_entreprise_display }}</span></p>
+    </div>
+    {% if user.is_authenticated and entreprise.utilisateur_id == user.pk %}
+    <div class="actions">
+        {% if entreprise.type_entreprise == 'transporteur' %}<a class="btn btn-accent" href="{% url 'offres:ajouter' %}">+ Proposer une offre</a>{% endif %}
+        <a class="btn btn-ghost" href="{% url 'entreprises:modifier' entreprise.pk %}">Modifier</a>
+        <a class="btn btn-danger" href="{% url 'entreprises:supprimer' entreprise.pk %}">Supprimer</a>
+    </div>
+    {% endif %}
+</header>
+
+<div class="stack">
+    <section class="card">
+        <div class="card-head"><h2>Fiche entreprise</h2></div>
+        <dl class="kv">
+            <div><dt>Matricule fiscal</dt><dd class="mono">{{ entreprise.matricule_fiscal|upper }}</dd></div>
+            <div><dt>Gérant</dt><dd>{{ entreprise.utilisateur.username }}<br><small class="muted">{{ entreprise.utilisateur.email }}</small></dd></div>
+            <div><dt>Inscrite le</dt><dd class="mono">{{ entreprise.created_at|date:"d/m/Y" }}</dd></div>
+            <div><dt>Adresse du siège</dt><dd>{{ entreprise.adresse|linebreaksbr }}</dd></div>
+        </dl>
+    </section>
+
+    {% if entreprise.type_entreprise == 'transporteur' %}
+    <section class="card">
+        <div class="card-head"><h2>Flotte</h2><span class="mono muted">{{ vehicules|length }}</span></div>
+        <div class="table-wrap">
+            <table class="data">
+                <thead><tr><th>Immatriculation</th><th>Type</th><th class="num">Capacité</th><th>Disponibilité</th></tr></thead>
+                <tbody>
+                {% for v in vehicules %}
+                    <tr>
+                        <td class="ref">{{ v.immatriculation|upper }}</td>
+                        <td>{{ v.get_type_vehicule_display }}</td>
+                        <td class="num mono">{{ v.capacite_kg }} kg</td>
+                        <td>{% if v.disponible %}<span class="chip s-oui">Disponible</span>{% else %}<span class="chip s-non">Occupé</span>{% endif %}</td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="4" class="empty">Aucun véhicule.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+    {% else %}
+    <section class="card">
+        <div class="card-head"><h2>Expéditions</h2><span class="mono muted">{{ expeditions|length }}</span></div>
+        <div class="table-wrap">
+            <table class="data">
+                <thead><tr><th>Référence</th><th>Trajet</th><th class="num">Poids</th><th>Statut</th></tr></thead>
+                <tbody>
+                {% for x in expeditions %}
+                    <tr>
+                        <td><a class="ref" href="{% url 'expeditions:detail' x.reference %}">{{ x.reference }}</a></td>
+                        <td><span class="route">{{ x.ville_depart }}<i></i>{{ x.ville_arrivee }}</span></td>
+                        <td class="num mono">{{ x.poids_kg|floatformat:0 }} kg</td>
+                        <td><span class="chip s-{{ x.statut }}">{{ x.get_statut_display }}</span></td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="4" class="empty">Aucune expédition.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+    {% endif %}
+</div>
+{% endblock %}

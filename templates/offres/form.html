@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if object %}Modifier l'offre #{{ object.pk }}{% else %}Proposer une offre{% endif %}{% endblock %}
+
+{% block content %}
+<header class="page-head">
+    <div>
+        <div class="eyebrow">{% if object %}Modification{% else %}Nouvelle offre{% endif %}</div>
+        {% if object %}
+        <h1>Modifier l'offre <span class="mono">#{{ object.pk }}</span></h1>
+        <p>Sur l'expédition <span class="mono">{{ object.expedition.reference }}</span> : seuls le prix et le délai sont modifiables.</p>
+        {% else %}
+        <h1>Proposer une offre</h1>
+        <p>Transporteur : <b>{{ entreprise.raison_sociale }}</b></p>
+        {% endif %}
+    </div>
+</header>
+{% if object %}{% url 'offres:detail' object.pk as cancel %}{% else %}{% url 'offres:liste' as cancel %}{% endif %}
+{% if object %}
+    {% include "_form.html" with submit="Enregistrer" cancel=cancel %}
+{% else %}
+    {% include "_form.html" with submit="Envoyer l'offre" cancel=cancel %}
+{% endif %}
+{% endblock %}
