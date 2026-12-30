@@ -26,17 +26,6 @@ TransConnect connects companies that need to ship goods with transport companies
 
 Each user can only edit their own data. Business rules (vehicle capacity, one active offer per carrier, automatic assignment when an offer is accepted) are enforced in the models.
 
-## My first experience with Django
-
-TransConnect is the first real project I built with Django. What I learned along the way:
-
-- **The model is the heart of the app.** Rules written in `clean()` protect the data whether it comes from a form, the admin or the shell.
-- **Django gives a lot for free.** The admin alone gave me search, filters, inline editing and custom actions.
-- **Class-based views make sense after writing function views.** Knowing each step made the generic views easy to trust.
-- **Authentication is not authorisation.** Being logged in does not mean you may edit another company's vehicle. Filtering querysets by owner fixed it.
-
-Next step: deploying a Django app for real (PostgreSQL, environment variables, static files).
-
 ## Screenshots
 
 | Expeditions | Offers on an expedition |
@@ -52,8 +41,8 @@ Next step: deploying a Django app for real (PostgreSQL, environment variables, s
 Requires Python 3.13 and [uv](https://docs.astral.sh/uv/).
 
 ```bash
-git clone https://github.com/HMotez/TransConnect-Django.git
-cd TransConnect-Django
+git clone https://github.com/alaa-brahim/workshopDjango-3IA4-new-.git
+cd workshopDjango-3IA4-new-
 uv sync
 cp .env.example .env   # then put a real SECRET_KEY in .env (never commit it)
 uv run python manage.py migrate
@@ -141,7 +130,7 @@ Choix d'implémentation :
 
 ## Author
 
-**Moetez Hamzaoui** · [@HMotez](https://github.com/HMotez)
+**Alaa Brahim** · [@alaa-brahim](https://github.com/alaa-brahim)
 
 ## Serveur MCP
 
