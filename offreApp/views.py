@@ -4,7 +4,7 @@ from django.core.exceptions import ValidationError
 from django.urls import reverse, reverse_lazy
 from django.views.generic import CreateView, DeleteView, DetailView, ListView, UpdateView
 
-from EntrepriseApp.mixins import TransporteurRequisMixin
+from EntrepriseApp.mixins import TransporteurRequisMixin, est_admin, offres_visibles
 from ExpeditionApp.models import Expedition
 from VehiculeApp.models import Vehicule
 
@@ -12,27 +12,40 @@ from .forms import OffreUpdateForm
 from .models import Offre
 
 
-class OffreListView(ListView):
+class MesOffresModifiablesMixin:
+    """Seul le transporteur auteur (ou un admin) touche à une offre encore 'proposee'."""
+    def get_queryset(self):
+        user = self.request.user
+        if est_admin(user):
+            return Offre.objects.all()
+        return Offre.objects.filter(transporteur__utilisateur=user, statut='proposee')
+
+
+class OffreListView(LoginRequiredMixin, ListView):
     model = Offre
     template_name = 'offres/liste.html'
     context_object_name = 'offres'
 
     def get_queryset(self):
-        return (
+        return offres_visibles(
+            self.request.user,
             Offre.objects
             .select_related('expedition', 'transporteur', 'vehicule')
-            .order_by('-created_at')
+            .order_by('-created_at'),
         )
 
 
 
-class OffreDetailView(DetailView):
+class OffreDetailView(LoginRequiredMixin, DetailView):
     model = Offre
     template_name = 'offres/detail.html'
     context_object_name = 'offre'
 
     def get_queryset(self):
-        return Offre.objects.select_related('expedition', 'transporteur', 'vehicule')
+        return offres_visibles(
+            self.request.user,
+            Offre.objects.select_related('expedition', 'transporteur', 'vehicule'),
+        )
 
 
 class OffreCreateView(TransporteurRequisMixin, CreateView):
@@ -85,7 +98,7 @@ class OffreCreateView(TransporteurRequisMixin, CreateView):
         return reverse('expeditions:detail', kwargs={'reference': self.object.expedition.reference})
 
 
-class OffreUpdateView(LoginRequiredMixin, UpdateView):
+class OffreUpdateView(LoginRequiredMixin, MesOffresModifiablesMixin, UpdateView):
     model = Offre
     form_class = OffreUpdateForm
     template_name = 'offres/form.html'
@@ -103,7 +116,7 @@ class OffreUpdateView(LoginRequiredMixin, UpdateView):
         return reverse('offres:detail', args=[self.object.pk])
 
 
-class OffreDeleteView(LoginRequiredMixin, DeleteView):
+class OffreDeleteView(LoginRequiredMixin, MesOffresModifiablesMixin, DeleteView):
     model = Offre
     template_name = 'offres/confirm_delete.html'
     context_object_name = 'offre'

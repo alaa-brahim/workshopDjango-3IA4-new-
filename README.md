@@ -142,3 +142,21 @@ Choix d'implémentation :
 ## Author
 
 **Moetez Hamzaoui** · [@HMotez](https://github.com/HMotez)
+
+## Serveur MCP
+
+Lancer avec `uv run uvicorn myProject.asgi:application` (sert le site, l'API et `/mcp`). Le serveur exige le jeton JWT d'accès de l'API.
+
+| Nom | Type | Réservé à | Accès |
+|---|---|---|---|
+| `rechercher_expeditions` | outil | connecté | lecture |
+| `publier_expedition` | outil | chargeur | écriture |
+| `mes_expeditions`, `offres_recues` | outils | chargeur | lecture |
+| `accepter_offre` | outil | chargeur propriétaire | écriture |
+| `mes_vehicules` | outil | transporteur | lecture |
+| `changer_disponibilite`, `proposer_offre`, `retirer_offre` | outils | transporteur | écriture |
+| `transconnect://expeditions/{reference}` | ressource | connecté | lecture |
+| `transconnect://entreprises/moi` | ressource | connecté avec entreprise | lecture |
+| `trajets_compatibles`, `comparer_offres` | prompts | connecté | lecture |
+
+Agents A2A : voir [transconnect-agents/README.md](transconnect-agents/README.md).

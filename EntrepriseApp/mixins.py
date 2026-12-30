@@ -1,3 +1,4 @@
+from django.db.models import Q
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 
 
@@ -14,3 +15,18 @@ class ChargeurRequisMixin(LoginRequiredMixin, UserPassesTestMixin):
     def test_func(self):
         entreprise = getattr(self.request.user, 'entreprise', None)
         return entreprise is not None and entreprise.type_entreprise == 'chargeur'
+
+
+def est_admin(user):
+    return user.is_staff or user.role == 'admin'
+
+
+def offres_visibles(user, offres):
+    """Admin : tout ; sinon les offres de son entreprise ou reçues sur ses expéditions."""
+    if not user.is_authenticated:
+        return offres.none()
+    if est_admin(user):
+        return offres
+    return offres.filter(
+        Q(transporteur__utilisateur=user) | Q(expedition__entreprise__utilisateur=user)
+    )

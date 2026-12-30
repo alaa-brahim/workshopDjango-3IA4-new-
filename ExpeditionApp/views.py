@@ -1,7 +1,7 @@
 from django.shortcuts import get_object_or_404, render
 from django.contrib import messages
 from django.urls import reverse, reverse_lazy
-from EntrepriseApp.mixins import ChargeurRequisMixin
+from EntrepriseApp.mixins import ChargeurRequisMixin, offres_visibles
 from django.views.generic import CreateView, DeleteView, DetailView, ListView, UpdateView
 from ExpeditionApp.models import Expedition
 from .forms import ExpeditionForm
@@ -57,9 +57,9 @@ class ExpeditionDetailView(DetailView):
     slug_url_kwarg = 'reference'
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['offres'] = (
-            self.object.offres # Or related_name
-            .select_related('transporteur', 'vehicule')
+        context['offres'] = offres_visibles(
+            self.request.user,
+            self.object.offres.select_related('transporteur', 'vehicule'),
         )
         return context
 

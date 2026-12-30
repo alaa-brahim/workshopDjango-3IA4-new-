@@ -6,6 +6,7 @@ from django.shortcuts import redirect
 from django.urls import reverse, reverse_lazy
 from django.views.generic import CreateView, DeleteView, DetailView, ListView, UpdateView
 
+from .mixins import est_admin
 from .forms import ConnexionForm, EntrepriseForm, EntrepriseUpdateForm, InscriptionForm, MonEntrepriseForm
 from .models import Entreprise, Utilisateur
 
@@ -124,7 +125,15 @@ class EntrepriseCreateView(LoginRequiredMixin, CreateView):
         return reverse('entreprises:detail', args=[self.object.pk])
 
 
-class EntrepriseUpdateView(LoginRequiredMixin, UpdateView):
+class MonEntrepriseSeulementMixin:
+    """L'entreprise d'un autre utilisateur est introuvable (404), sauf pour un admin."""
+    def get_queryset(self):
+        if est_admin(self.request.user):
+            return Entreprise.objects.all()
+        return Entreprise.objects.filter(utilisateur=self.request.user)
+
+
+class EntrepriseUpdateView(LoginRequiredMixin, MonEntrepriseSeulementMixin, UpdateView):
     model = Entreprise
     form_class = EntrepriseUpdateForm
     template_name = 'entreprises/form.html'
@@ -137,7 +146,7 @@ class EntrepriseUpdateView(LoginRequiredMixin, UpdateView):
         return reverse('entreprises:detail', args=[self.object.pk])
 
 
-class EntrepriseDeleteView(LoginRequiredMixin, DeleteView):
+class EntrepriseDeleteView(LoginRequiredMixin, MonEntrepriseSeulementMixin, DeleteView):
     model = Entreprise
     template_name = 'entreprises/confirm_delete.html'
     context_object_name = 'entreprise'
